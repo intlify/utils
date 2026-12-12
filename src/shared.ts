@@ -73,13 +73,19 @@ export function validateLangTag(lang: string): boolean {
  *
  * @param value - The accept-language header string
  *
- * @returns The array of language tags, if `*` (any language) or empty string is detected, return an empty array.
+ * @returns The array of language tags sorted by q-factor (descending), entries with `q=0` are dropped. If `*` (any language) or empty string is detected, return an empty array.
  */
 export function parseAcceptLanguage(value: string): string[] {
   return value
     .split(',')
-    .map(tag => tag.split(';')[0])
-    .filter(tag => !(tag === '*' || tag === ''))
+    .map(part => {
+      const [tag, ...params] = part.split(';').map(p => p.trim())
+      const q = params.find(p => /^q=/i.test(p))
+      return { tag, q: q ? Number(q.slice(2)) : 1 }
+    })
+    .filter(({ tag, q }) => !(tag === '*' || tag === '') && q > 0)
+    .sort((a, b) => b.q - a.q) // stable: equal weights keep header order
+    .map(({ tag }) => tag)
 }
 
 /**

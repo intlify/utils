@@ -59,6 +59,12 @@ describe('getHeaderLocales', () => {
     ])
   })
 
+  test('whitespace after comma', () => {
+    const mockRequest = new Request('https://example.com')
+    mockRequest.headers.set('accept-language', 'en, fr')
+    expect(getHeaderLocales(mockRequest).map(locale => locale.baseName)).toEqual(['en', 'fr'])
+  })
+
   test('any language', () => {
     const mockRequest = new Request('https://example.com')
     mockRequest.headers.set('accept-language', '*')
