@@ -54,6 +54,16 @@ describe('parseAcceptLanguage', () => {
   test('empty: ""', () => {
     expect(parseAcceptLanguage('')).toEqual([])
   })
+
+  test.each([
+    ['whitespace', 'en, fr', ['en', 'fr']],
+    ['whitespace around q', ' en ; q=0.5 , fr', ['fr', 'en']],
+    ['sorted by q', 'fr;q=0.5, en', ['en', 'fr']],
+    ['equal q keeps order', 'de;q=0.5, fr;q=0.5, en', ['en', 'de', 'fr']],
+    ['q=0 dropped', 'en;q=0, fr', ['fr']]
+  ])('%s: %s', (_, header, expected) => {
+    expect(parseAcceptLanguage(header)).toEqual(expected)
+  })
 })
 
 describe('validateLangTag', () => {
